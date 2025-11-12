@@ -1,0 +1,331 @@
+🎓 Loyiha nomi: Online Course Platform
+🎯 Loyiha maqsadi
+Bu loyiha — onlayn ta'lim platformasi bo'lib, kurslar yaratish, o'qituvchilarni boshqarish va talabalarning kursga yozilishini nazorat qilish tizimi.
+Backend — Node.js (Express) orqali ishlaydi.
+Ma'lumotlar JSON fayllarda saqlanadi.
+File Upload — Kurs rasmlari, promo videolar, o'quv dasturi PDF, o'qituvchi fotolari va sertifikatlar yuklanadi.
+
+🧱 Loyiha strukturasi
+online-course-platform/
+│
+├── server.js
+├── .env
+│
+├── lib/
+│   ├── resData.js
+│   ├── repository.js
+│   ├── customError.js
+│   ├── error.handler.js
+│   └── generateID.js
+│
+├── modules/
+│   ├── courses/
+│   │   ├── dto/
+│   │   │   ├── create-course.dto.js
+│   │   │   └── update-course.dto.js
+│   │   ├── courses.entity.js
+│   │   ├── courses.service.js
+│   │   ├── courses.controller.js
+│   │   └── courses.routes.js
+│   │
+│   ├── instructors/
+│   │   ├── dto/
+│   │   │   ├── create-instructor.dto.js
+│   │   │   └── update-instructor.dto.js
+│   │   ├── instructors.entity.js
+│   │   ├── instructors.service.js
+│   │   ├── instructors.controller.js
+│   │   └── instructors.routes.js
+│   │
+│   ├── enrollments/
+│   │   ├── dto/
+│   │   │   ├── create-enrollment.dto.js
+│   │   │   └── update-enrollment.dto.js
+│   │   ├── enrollments.entity.js
+│   │   ├── enrollments.service.js
+│   │   ├── enrollments.controller.js
+│   │   └── enrollments.routes.js
+│   │
+│   └── modules.routes.js
+│
+├── database/
+│   ├── courses.json
+│   ├── instructors.json
+│   ├── enrollments.json
+│   └── upload/
+│       ├── course-thumbnails/
+│       ├── promo-videos/
+│       ├── syllabus-pdfs/
+│       ├── instructor-photos/
+│       ├── instructor-resumes/
+│       ├── instructor-certificates/
+│       └── payment-receipts/
+│
+├── config/
+│   └── swagger.config.js
+│
+└── package.json
+
+🧩 Modullar tavsifi
+1️⃣ Courses moduli
+Onlayn kurslarni yaratish, tahrirlash, o'chirish va ko'rish.
+Har bir kurs quyidagi ma'lumotlarga ega:
+javascript{
+  "id": "c1",
+  "title": "Complete Web Development Bootcamp",
+  "description": "Learn HTML, CSS, JavaScript, Node.js from scratch",
+  "instructor_id": "i1",
+  "price": 49.99,
+  "duration": "40 hours",
+  "level": "Beginner",                      // Beginner, Intermediate, Advanced
+  "thumbnail": "course-thumb.jpg",          // ✅ Kurs rasmi
+  "promo_video": "promo.mp4",               // ✅ Promo video
+  "syllabus": "syllabus.pdf",               // ✅ O'quv dasturi PDF
+  "category": "Web Development",
+  "language": "English",
+  "enrolled_count": 1250,
+  "rating": 4.8,
+  "status": "published",                    // draft, published, archived
+  "createdAt": "2025-11-08T10:00:00Z",
+  "updatedAt": "2025-11-08T10:00:00Z"
+}
+File Upload:
+
+Kurs rasmi (thumbnail): 1 ta (jpg, png, webp - max 3MB)
+Promo video: 1 ta (mp4, webm - max 50MB)
+O'quv dasturi (syllabus): 1 ta (PDF - max 5MB)
+
+
+2️⃣ Instructors moduli
+O'qituvchilarni ro'yxatdan o'tkazish va ularning ma'lumotlarini saqlash.
+Har bir o'qituvchi quyidagi ma'lumotlarga ega:
+javascript{
+  "id": "i1",
+  "fullname": "John Doe",
+  "bio": "10 years of teaching experience in web development",
+  "email": "john@example.com",
+  "phone": "+998901234567",
+  "photo": "instructor-john.jpg",                    // ✅ O'qituvchi foto
+  "expertise": ["JavaScript", "Node.js", "React"],
+  "resume": "resume-john.pdf",                       // ✅ CV/Resume
+  "certificates": ["cert1.pdf", "cert2.pdf"],        // ✅ Sertifikatlar
+  "total_students": 5000,
+  "total_courses": 8,
+  "rating": 4.9,
+  "status": "active",                                // active, inactive
+  "createdAt": "2025-11-08T10:00:00Z",
+  "updatedAt": "2025-11-08T10:00:00Z"
+}
+File Upload:
+
+O'qituvchi foto: 1 ta (jpg, png - max 2MB)
+Resume/CV: 1 ta (PDF - max 3MB)
+Sertifikatlar: 1-5 ta (PDF - max 3MB har biri)
+
+
+3️⃣ Enrollments moduli
+Talabalarning kurslarga yozilishini va to'lovlarini boshqarish.
+Har bir enrollment quyidagi ma'lumotlarga ega:
+javascript{
+  "id": "e1",
+  "course_id": "c1",
+  "student_name": "Ali Valiev",
+  "student_email": "ali@example.com",
+  "student_phone": "+998901234567",
+  "payment_receipt": "receipt-e1.pdf",       // ✅ To'lov cheki
+  "payment_method": "card",                  // card, cash, transfer
+  "amount_paid": 49.99,
+  "enrollment_date": "2025-11-08",
+  "completion_percentage": 65,
+  "certificate_issued": false,
+  "status": "active",                        // active, completed, cancelled
+  "createdAt": "2025-11-08T10:00:00Z",
+  "updatedAt": "2025-11-08T10:00:00Z"
+}
+File Upload:
+
+To'lov cheki (payment receipt): 1 ta (PDF, jpg, png - max 3MB)
+
+
+📋 DTO (Data Transfer Object) namunalari
+Courses DTO
+create-course.dto.js:
+javascriptimport joi from 'joi'
+
+const createCourseDto = joi.object({
+    title: joi.string().min(5).max(200).required(),
+    description: joi.string().min(20).max(2000).required(),
+    instructor_id: joi.string().required(),
+    price: joi.number().min(0).max(10000).required(),
+    duration: joi.string().required(),
+    level: joi.string().valid('Beginner', 'Intermediate', 'Advanced').required(),
+    category: joi.string().min(3).max(100).required(),
+    language: joi.string().min(2).max(50).required(),
+    status: joi.string().valid('draft', 'published', 'archived').default('draft')
+})
+
+export { createCourseDto }
+update-course.dto.js:
+javascriptimport joi from 'joi'
+
+const updateCourseDto = joi.object({
+    title: joi.string().min(5).max(200).optional(),
+    description: joi.string().min(20).max(2000).optional(),
+    instructor_id: joi.string().optional(),
+    price: joi.number().min(0).max(10000).optional(),
+    duration: joi.string().optional(),
+    level: joi.string().valid('Beginner', 'Intermediate', 'Advanced').optional(),
+    category: joi.string().min(3).max(100).optional(),
+    language: joi.string().min(2).max(50).optional(),
+    status: joi.string().valid('draft', 'published', 'archived').optional()
+})
+
+export { updateCourseDto }
+
+Instructors DTO
+create-instructor.dto.js:
+javascriptimport joi from 'joi'
+
+const createInstructorDto = joi.object({
+    fullname: joi.string().min(3).max(100).required(),
+    bio: joi.string().min(20).max(1000).required(),
+    email: joi.string().email().required(),
+    phone: joi.string().min(9).max(20).required(),
+    expertise: joi.array().items(joi.string()).min(1).required(),
+    status: joi.string().valid('active', 'inactive').default('active')
+})
+
+export { createInstructorDto }
+update-instructor.dto.js:
+javascriptimport joi from 'joi'
+
+const updateInstructorDto = joi.object({
+    fullname: joi.string().min(3).max(100).optional(),
+    bio: joi.string().min(20).max(1000).optional(),
+    email: joi.string().email().optional(),
+    phone: joi.string().min(9).max(20).optional(),
+    expertise: joi.array().items(joi.string()).min(1).optional(),
+    status: joi.string().valid('active', 'inactive').optional()
+})
+
+export { updateInstructorDto }
+
+Enrollments DTO
+create-enrollment.dto.js:
+javascriptimport joi from 'joi'
+
+const createEnrollmentDto = joi.object({
+    course_id: joi.string().required(),
+    student_name: joi.string().min(3).max(100).required(),
+    student_email: joi.string().email().required(),
+    student_phone: joi.string().min(9).max(20).required(),
+    payment_method: joi.string().valid('card', 'cash', 'transfer').required(),
+    amount_paid: joi.number().min(0).required()
+})
+
+export { createEnrollmentDto }
+update-enrollment.dto.js:
+javascriptimport joi from 'joi'
+
+const updateEnrollmentDto = joi.object({
+    completion_percentage: joi.number().min(0).max(100).optional(),
+    certificate_issued: joi.boolean().optional(),
+    status: joi.string().valid('active', 'completed', 'cancelled').optional()
+})
+
+export { updateEnrollmentDto }
+
+📊 Entity namunalari
+courses.entity.js
+javascriptimport { generateID } from '../../lib/generateID.js'
+
+class CourseEntity {
+    constructor(title, description, instructor_id, price, duration, level, thumbnail, promo_video, syllabus, category, language, status) {
+        this.id = generateID()
+        this.title = title
+        this.description = description
+        this.instructor_id = instructor_id
+        this.price = price
+        this.duration = duration
+        this.level = level
+        this.thumbnail = thumbnail || null
+        this.promo_video = promo_video || null
+        this.syllabus = syllabus || null
+        this.category = category
+        this.language = language
+        this.enrolled_count = 0
+        this.rating = 0
+        this.status = status || 'draft'
+        this.createdAt = new Date().toISOString()
+        this.updatedAt = new Date().toISOString()
+    }
+}
+
+export { CourseEntity }
+instructors.entity.js
+javascriptimport { generateID } from '../../lib/generateID.js'
+
+class InstructorEntity {
+    constructor(fullname, bio, email, phone, photo, expertise, resume, certificates, status) {
+        this.id = generateID()
+        this.fullname = fullname
+        this.bio = bio
+        this.email = email
+        this.phone = phone
+        this.photo = photo || null
+        this.expertise = expertise || []
+        this.resume = resume || null
+        this.certificates = certificates || []
+        this.total_students = 0
+        this.total_courses = 0
+        this.rating = 0
+        this.status = status || 'active'
+        this.createdAt = new Date().toISOString()
+        this.updatedAt = new Date().toISOString()
+    }
+}
+
+export { InstructorEntity }
+enrollments.entity.js
+javascriptimport { generateID } from '../../lib/generateID.js'
+
+class EnrollmentEntity {
+    constructor(course_id, student_name, student_email, student_phone, payment_receipt, payment_method, amount_paid) {
+        this.id = generateID()
+        this.course_id = course_id
+        this.student_name = student_name
+        this.student_email = student_email
+        this.student_phone = student_phone
+        this.payment_receipt = payment_receipt || null
+        this.payment_method = payment_method
+        this.amount_paid = amount_paid
+        this.enrollment_date = new Date().toISOString().split('T')[0]
+        this.completion_percentage = 0
+        this.certificate_issued = false
+        this.status = 'active'
+        this.createdAt = new Date().toISOString()
+        this.updatedAt = new Date().toISOString()
+    }
+}
+
+export { EnrollmentEntity }
+
+🚀 Loyihani ishga tushirish
+bashnpm install express express-fileupload joi dotenv swagger-jsdoc swagger-ui-express
+npm run dev
+yoki
+bashnode server.js
+Server: http://localhost:7777
+Swagger: http://localhost:7777/api-docs
+
+📌 Natija
+Bu loyiha orqali sen quyidagilarni o'rganasan:
+✅ Modulga bo'lingan backend tuzilma (Service–Controller–Router)
+✅ JSON fayl orqali ma'lumot saqlash
+✅ Multiple file upload (rasm, video, PDF)
+✅ Express da CRUD logika
+✅ Swagger API documentation
+✅ Real loyihada ishlatiladigan DTO va Entity pattern
+✅ Courses, Instructors, Enrollments o'rtasidagi bog'lanishlar
+
+
